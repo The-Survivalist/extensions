@@ -5,6 +5,6 @@ Since PenguinMod has many more features than Turbowarp, this also means there ar
 is capable of doing whereas Turbowarp cannot.
 
 The problem is, I don't have any original ideas of my own
-...which means you're just seeing modified extensions originally created by other people.
+...which means you're just seeing modified extensions originally created by other people. However, I'll try to add as many blocks as possible for convenience.
 
 Extensions (in the extensions folder) will have a comment at the top of the file describing the license for the code. Some extensions may contain a mix of several.
