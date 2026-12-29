@@ -1584,8 +1584,8 @@ self.onmessage = ({ data: msg }) => {
             });
             container.appendChild(resetBtn);
             const footerNote = document.createElement('div');
-            footerNote.textContent = 'This extension is a modfied version of the lighting extension created by gen1x_loll (Gen1x/G1nX)';
-            footerNote.style.cssText = 'font-size:0.72rem;opacity:0.5;text-align:center;margin-top:4px;';
+            footerNote.textContent = 'This extension was built off of the lighting extension created by gen1x_loll. This current extension was made by The-Survivalist.\nScratch.mit.edu/users/The_Survivalist_/\n\n*Graph and Polygon lights are still an experimental feature and may cause heavy lag (especially when using both types at once)*';
+            footerNote.style.cssText = 'font-size:0.72rem;opacity:0.5;text-align:center;margin-top:4px;white-space:pre-line;';
             container.appendChild(footerNote);
             modal.appendChild(container);
         }
