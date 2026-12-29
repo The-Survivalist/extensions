@@ -2,7 +2,7 @@
 // ID: lightingEngine
 // Description: A heavily modified version of Gen1xLol's lighting extension.
 // Originaly by: Gen1xLol
-// Modified by: <httpsscratch.mit.edu/users/The_Survivalist_/>
+// Modified by: <https:scratch.mit.edu/users/The_Survivalist_/>
 // License: MIT
 
 (function(Scratch) {
