@@ -1706,7 +1706,7 @@ self.onmessage = ({ data: msg }) => {
                 'font-family:sans-serif;box-sizing:border-box;';
 
             const label = document.createElement('div');
-            label.textContent = 'Loading the Lighting engine\u2026';
+            label.textContent = 'CLICK TO CONTINUE\u2026';
             label.style.cssText =
                 'color:#fff;font-size:13px;font-weight:600;letter-spacing:0.03em;' +
                 'text-shadow:0 1px 4px rgba(0,0,0,0.8);white-space:nowrap;' +
