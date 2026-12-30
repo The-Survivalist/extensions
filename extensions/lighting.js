@@ -3457,8 +3457,8 @@ self.onmessage = ({ data: msg }) => {
                         text: 'planar graph [POINTS] with segment x1: [X1] y1: [Y1] x2: [X2] y2: [Y2]',
                         arguments: {
                             POINTS: {type: Scratch.ArgumentType.STRING,shape: Scratch.BlockShape.SQUARE, defaultValue: '[0,100,-95.11,30.9,-58.78,-80.9,58.78,-80.9,95.11,30.9]'},
-                            X1: {type: Scratch.ArgumentType.NUMBER, defaultValue: -150},
-                            Y1: {type: Scratch.ArgumentType.NUMBER, defaultValue: -150},
+                            X1: {type: Scratch.ArgumentType.NUMBER, defaultValue: -142.7},
+                            Y1: {type: Scratch.ArgumentType.NUMBER, defaultValue: -46.3},
                             X2: {type: Scratch.ArgumentType.NUMBER, defaultValue: 0},
                             Y2: {type: Scratch.ArgumentType.NUMBER, defaultValue: 0}
                         }, color1: "#748bee", color2: "#6178d1", color3: "#4d63b4",
