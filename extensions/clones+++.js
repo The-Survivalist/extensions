@@ -91,6 +91,24 @@
             extensions: ["colours_control"],
           },
           {
+            opcode: "whenCloneStartsAndCondition",
+            blockType: Scratch.BlockType.HAT,
+            text: Scratch.translate(
+              "when I start as a clone and [INPUTA]"
+            ),
+            filter: [Scratch.TargetType.SPRITE],
+            isEdgeActivated: true,
+            arguments: {
+              INPUTA: {
+                type: Scratch.ArgumentType.BOOLEAN,
+              },
+            },
+            extensions: ["colours_control"],
+          },
+          
+          "---",
+          
+          {
             opcode: "touchingCloneWithVar",
             blockType: Scratch.BlockType.BOOLEAN,
             text: Scratch.translate(
@@ -1508,7 +1526,19 @@
         this.matchesCloneVariable(clone, args.INPUTA, args.INPUTB)
       );
     }
-
+    
+    whenCloneStartsAndCondition(args, util) {
+      const clone = util && util.target;
+      if (!clone || clone.isOriginal) {
+        return false;
+      }
+      if (clone._onlyDoThisOnce) {
+        return false;
+      }
+      clone._onlyDoThisOnce = true;
+        return Cast.toBoolean(args.INPUTA);
+    }
+    
     touchingCloneWithVar(args, util) {
       const candidates = util.target.sprite.clones
         .filter(
