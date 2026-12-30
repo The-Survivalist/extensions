@@ -3261,7 +3261,7 @@ self.onmessage = ({ data: msg }) => {
                     },
                     {
                         opcode: 'createPolygonLight', blockType: Scratch.BlockType.COMMAND,
-                        text: 'create polygon: [ID] using points: [POINTS] with midpoint: [MIDPOINT] softness: [SOFTNESS] color: [COLOR]',
+                        text: 'create polygon [ID] using points: [POINTS] with midpoint: [MIDPOINT] softness: [SOFTNESS] color: [COLOR]',
                         arguments: {
                             ID: {type: Scratch.ArgumentType.STRING, defaultValue: 'polygon1'},
                             POINTS: {type: Scratch.ArgumentType.STRING, shape: Scratch.BlockShape.SQUARE, defaultValue: '[0,100,-95.11,30.9,-58.78,-80.9,58.78,-80.9,95.11,30.9]'},
