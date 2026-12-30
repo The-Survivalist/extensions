@@ -3248,7 +3248,7 @@ self.onmessage = ({ data: msg }) => {
                     '---',
                     {
                         opcode: 'createGraphLight', blockType: Scratch.BlockType.COMMAND,
-                        text: 'create graph [ID] points [POINTS] reading [READING] close [CLOSE] midpoint [MIDPOINT] softness [SOFTNESS] color [COLOR]',
+                        text: 'create graph [ID] using points: [POINTS] with midpoint: [MIDPOINT] reading mode: [READING] close: [CLOSE] softness: [SOFTNESS] color: [COLOR]',
                         arguments: {
                             ID: {type: Scratch.ArgumentType.STRING, defaultValue: 'graph1'},
                             POINTS: {type: Scratch.ArgumentType.STRING, shape: Scratch.BlockShape.SQUARE, defaultValue: '[-200,0,-180,20,-140,-20,-100,20,-60,-20,-20,20,20,-20,60,20,100,-20,140,20,180,-20,200,0]'},
@@ -3261,7 +3261,7 @@ self.onmessage = ({ data: msg }) => {
                     },
                     {
                         opcode: 'createPolygonLight', blockType: Scratch.BlockType.COMMAND,
-                        text: 'create polygon [ID] points [POINTS] midpoint [MIDPOINT] softness: [SOFTNESS] color: [COLOR]',
+                        text: 'create polygon: [ID] using points: [POINTS] with midpoint: [MIDPOINT] softness: [SOFTNESS] color: [COLOR]',
                         arguments: {
                             ID: {type: Scratch.ArgumentType.STRING, defaultValue: 'polygon1'},
                             POINTS: {type: Scratch.ArgumentType.STRING, shape: Scratch.BlockShape.SQUARE, defaultValue: '[0,100,-95.11,30.9,-58.78,-80.9,58.78,-80.9,95.11,30.9]'},
@@ -3273,7 +3273,7 @@ self.onmessage = ({ data: msg }) => {
                     {
                         opcode: 'createExtendLight',
                         blockType: Scratch.BlockType.COMMAND,
-                        text: 'create extending [ID] at x: [X] y: [Y] direction: [DIRECTION] forward: [FORWARD] back: [BACK] softness: [SOFTNESS] color: [COLOR]',
+                        text: 'create extending [ID] at x: [X] y: [Y] direction: [DIRECTION] forwards: [FORWARD] backwards: [BACK] softness: [SOFTNESS] color: [COLOR]',
                         arguments: {
                             ID: {type: Scratch.ArgumentType.STRING, defaultValue: 'extend1'},
                             X: {type: Scratch.ArgumentType.NUMBER, defaultValue: 0},
@@ -3288,7 +3288,7 @@ self.onmessage = ({ data: msg }) => {
                     {
                         opcode: 'createArcLight',
                         blockType: Scratch.BlockType.COMMAND,
-                        text: 'create arc [ID] start x: [X1] y: [Y1] end x: [X2] y: [Y2] through x: [X3] y: [Y3] softness: [SOFTNESS] color: [COLOR]',
+                        text: 'create arc [ID] starting at x: [X1] y: [Y1] ending at x: [X2] y: [Y2] while going through x: [X3] y: [Y3] softness: [SOFTNESS] color: [COLOR]',
                         arguments: {
                             ID: {type: Scratch.ArgumentType.STRING, defaultValue: 'arc1'},
                             X1: {type: Scratch.ArgumentType.NUMBER, defaultValue: -100},
@@ -3439,7 +3439,7 @@ self.onmessage = ({ data: msg }) => {
                             HEIGHT: {type: Scratch.ArgumentType.NUMBER, defaultValue: 5},
                             FREQUENCY: {type: Scratch.ArgumentType.NUMBER, defaultValue: 5},
                             VARIATION: {type: Scratch.ArgumentType.NUMBER, defaultValue: 5}
-                        }
+                        }, color1: "#748bee", color2: "#6178d1", color3: "#4d63b4",
                     },
                     {
                         opcode: 'planar',
@@ -3448,7 +3448,7 @@ self.onmessage = ({ data: msg }) => {
                         text: 'planar graph [POINTS]',
                         arguments: {
                             POINTS: {type: Scratch.ArgumentType.STRING, shape: Scratch.BlockShape.SQUARE, defaultValue: '[0,100,-95.11,30.9,-58.78,-80.9,58.78,-80.9,95.11,30.9,0,0]'}
-                        }
+                        }, color1: "#748bee", color2: "#6178d1", color3: "#4d63b4",
                     },
                     {
                         opcode: 'planarSegment',
@@ -3461,7 +3461,7 @@ self.onmessage = ({ data: msg }) => {
                             Y1: {type: Scratch.ArgumentType.NUMBER, defaultValue: -150},
                             X2: {type: Scratch.ArgumentType.NUMBER, defaultValue: 0},
                             Y2: {type: Scratch.ArgumentType.NUMBER, defaultValue: 0}
-                        }
+                        }, color1: "#748bee", color2: "#6178d1", color3: "#4d63b4",
                     },
                     '---',
                     {
