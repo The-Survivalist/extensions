@@ -11,15 +11,203 @@
   if (!Scratch.extensions.unsandboxed) {
     throw new Error("Clones extension must run unsandboxed!");
   }
-
-  //TODO: completely rework arrayCloneValuesWithRule.
-
+  
   const arrowURI =
     "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNS44OTMiIGhlaWdodD0iMTUuODkzIiB2aWV3Qm94PSIwIDAgMTUuODkzIDE1Ljg5MyI+PHBhdGggZD0iTTkuMDIxIDEyLjI5NHYtMi4xMDdsLTYuODM5LS45MDVDMS4zOTggOS4xODQuODQ2IDguNDg2Ljk2MiA3LjcyN2MuMDktLjYxMi42MDMtMS4wOSAxLjIyLTEuMTY0bDYuODM5LS45MDVWMy42YzAtLjU4Ni43MzItLjg2OSAxLjE1Ni0uNDY0bDQuNTc2IDQuMzQ1YS42NDMuNjQzIDAgMCAxIDAgLjkxOGwtNC41NzYgNC4zNmMtLjQyNC40MDQtMS4xNTYuMTEtMS4xNTYtLjQ2NSIgZmlsbD0ibm9uZSIgc3Ryb2tlLW9wYWNpdHk9Ii4xNSIgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjEuNzUiLz48cGF0aCBkPSJNOS4wMjEgMTIuMjk0di0yLjEwN2wtNi44MzktLjkwNUMxLjM5OCA5LjE4NC44NDYgOC40ODYuOTYyIDcuNzI3Yy4wOS0uNjEyLjYwMy0xLjA5IDEuMjItMS4xNjRsNi44MzktLjkwNVYzLjZjMC0uNTg2LjczMi0uODY5IDEuMTU2LS40NjRsNC41NzYgNC4zNDVhLjY0My42NDMgMCAwIDEgMCAuOTE4bC00LjU3NiA0LjM2Yy0uNDI0LjQwNC0xLjE1Ni4xMS0xLjE1Ni0uNDY1IiBmaWxsPSIjZmZmIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiLz48cGF0aCBkPSJNMCAxNS44OTJWMGgxNS44OTJ2MTUuODkyeiIgZmlsbD0ibm9uZSIvPjwvc3ZnPg==";
 
   const runtime = Scratch.vm.runtime;
   const Cast = Scratch.Cast;
 
+  const genRegenReporter = (opcode, text) => ({
+    opcode,
+    text,
+    blockType: Scratch.BlockType.REPORTER,
+    hideFromPalette: true,
+    canDragDuplicate: true,
+    color1: "#748bee",
+    color2: "#6178d1",
+    color3: "#4d63b4",
+  });
+
+  const genXML = (blockJSON) => {
+    let xml = `<block type="clonesPlusPlusPlus_${blockJSON.opcode}">`;
+    for (const [name, arg] of Object.entries(blockJSON.arguments)) {
+      if (name === "IMG") continue;
+      if (arg.fillIn) {
+        xml += `<value name="${name}"><shadow type="clonesPlusPlusPlus_${arg.fillIn}"></shadow></value>`;
+      } else if (arg.type === Scratch.ArgumentType.BOOLEAN) {
+        xml += `<value name="${name}"><shadow type="logic_boolean"><field name="BOOL">FALSE</field></shadow></value>`;
+      } else {
+        xml += `<value name="${name}"><shadow type="text"><field name="TEXT">${
+          arg.defaultValue ?? ""
+        }</field></shadow></value>`;
+      }
+    }
+    xml += "</block>";
+    return [blockJSON, { blockType: Scratch.BlockType.XML, xml }];
+  };
+
+  if (Scratch.gui) {
+    Scratch.gui.getBlockly().then((SB) => {
+      if (!Scratch.extensions.isPenguinMod) {
+        const regenerated = [
+          "clonesPlusPlusPlus_cloneRuleDistance",
+          "clonesPlusPlusPlus_cloneRuleXPosition",
+          "clonesPlusPlusPlus_cloneRuleYPosition",
+        ];
+        const original = SB.scratchBlocksUtils.isShadowArgumentReporter;
+        SB.scratchBlocksUtils.isShadowArgumentReporter = function (block) {
+          if (original(block)) return true;
+          return block.isShadow() && regenerated.includes(block.type);
+        };
+      }
+    });
+  }
+
+  function getCloneRuleCompiler() {
+    const vm = Scratch.vm;
+    if (vm.exports.i_will_not_ask_for_help_when_these_break) {
+      return vm.exports.i_will_not_ask_for_help_when_these_break();
+    }
+    if (
+      vm.exports.JSGenerator &&
+      vm.exports.IRGenerator &&
+      vm.exports.IRGenerator.exports
+    ) {
+      return Object.assign({}, vm.exports, {
+        ScriptTreeGenerator: vm.exports.IRGenerator.exports.ScriptTreeGenerator,
+      });
+    }
+    return null;
+  }
+
+  const cloneRuleCompiler = getCloneRuleCompiler();
+  if (cloneRuleCompiler) {
+    const { JSGenerator, ScriptTreeGenerator } = cloneRuleCompiler;
+    const exp = JSGenerator.exports
+      ? JSGenerator.exports
+      : JSGenerator.unstable_exports;
+    const UTIL = "cloneRuleCompilerHelpers";
+    let irContext;
+    const createIR = (block, type, inputs) => {
+      const result = { kind: "CloneRule." + type };
+      for (let i = 0; i < inputs.length; i += 2) {
+        result[inputs[i]] = irContext.descendInputOfBlock(block, inputs[i + 1]);
+      }
+      return result;
+    };
+    let currentCompiler = cloneRuleCompiler;
+    if (Scratch.vm.exports.these_broke_before_and_will_break_again) {
+      currentCompiler =
+        Scratch.vm.exports.these_broke_before_and_will_break_again();
+    }
+    if (!runtime.cloneRuleCompilerHelpers) {
+      const originalFactory =
+        currentCompiler.JSGenerator.prototype.createScriptFactory;
+      currentCompiler.JSGenerator.prototype.createScriptFactory = function (
+        ...args
+      ) {
+        this.source =
+          "const " +
+          UTIL +
+          " = runtime.cloneRuleCompilerHelpers;\n" +
+          this.source;
+        return originalFactory.call(this, ...args);
+      };
+    }
+    const originalIRInput = ScriptTreeGenerator.prototype.descendInput;
+    ScriptTreeGenerator.prototype.descendInput = function (block) {
+      irContext = this;
+      switch (block.opcode) {
+        case "clonesPlusPlusPlus_cloneRuleDistance":
+          return { kind: "CloneRule.distance" };
+        case "clonesPlusPlusPlus_cloneRuleXPosition":
+          return { kind: "CloneRule.xPosition" };
+        case "clonesPlusPlusPlus_cloneRuleYPosition":
+          return { kind: "CloneRule.yPosition" };
+        case "clonesPlusPlusPlus_arrayCloneValuesWithRule": {
+          const spriteField =
+            block.fields && block.fields.INPUTB
+              ? block.fields.INPUTB.value
+              : "";
+          return {
+            kind: "CloneRule.filter",
+            varName: irContext.descendInputOfBlock(block, "INPUTA"),
+            spriteName: { kind: "CloneRule.spriteField", value: spriteField },
+            rule: irContext.descendInputOfBlock(block, "RULE"),
+          };
+        }
+        default:
+          return originalIRInput.call(this, block);
+      }
+    };
+    const originalJSInput = JSGenerator.prototype.descendInput;
+    JSGenerator.prototype.descendInput = function (node) {
+      switch (node.kind) {
+        case "CloneRule.distance":
+          return new exp.TypedInput(
+            `(typeof customDist === "undefined" ? ${UTIL}.getDistance() : customDist)`,
+            exp.TYPE_UNKNOWN
+          );
+        case "CloneRule.xPosition":
+          return new exp.TypedInput(
+            `(typeof customX === "undefined" ? ${UTIL}.getX() : customX)`,
+            exp.TYPE_UNKNOWN
+          );
+        case "CloneRule.yPosition":
+          return new exp.TypedInput(
+            `(typeof customY === "undefined" ? ${UTIL}.getY() : customY)`,
+            exp.TYPE_UNKNOWN
+          );
+        case "CloneRule.spriteField":
+          return new exp.TypedInput(
+            JSON.stringify(node.value == null ? "" : String(node.value)),
+            exp.TYPE_STRING
+          );
+        case "CloneRule.filter": {
+          const varName = this.descendInput(node.varName).asString();
+          const spriteName =
+            node.spriteName && node.spriteName.kind === "CloneRule.spriteField"
+              ? JSON.stringify(
+                  node.spriteName.value == null
+                    ? ""
+                    : String(node.spriteName.value)
+                )
+              : this.descendInput(node.spriteName).asString();
+          const safeBool = this.descendInput(node.rule).asBoolean();
+          return new exp.TypedInput(
+            `(function() {
+                        function* generator() {
+                            const runner = ${UTIL}.getRunner();
+                            const clones = ${UTIL}.getClones(${spriteName});
+                            const result = [];
+                            let customDist = 0;
+                            let customX = 0;
+                            let customY = 0;
+                            for (const clone of clones) {
+                                customX = clone.x;
+                                customY = clone.y;
+                                customDist = Math.hypot(clone.x - runner.x, clone.y - runner.y);
+                                ${UTIL}.setContext(customDist, customX, customY, clone);
+                                if (${safeBool}) {
+                                    const v = ${UTIL}.getVarValue(clone, ${varName});
+                                    if (v !== undefined) result.push(v);
+                                }
+                            }
+                            ${UTIL}.clearContext();
+                            yield result;
+                        }
+                        return JSON.stringify([...generator()][0]);
+                    })()`,
+            exp.TYPE_UNKNOWN
+          );
+        }
+        default:
+          return originalJSInput.call(this, node);
+      }
+    };
+  }
+  
   const getThingOfTarget = (target, thing) => {
     if (!target) {
       return "";
@@ -969,16 +1157,20 @@
             color2: "#6178d1",
             color3: "#4d63b4",
           },
-          {
+          genRegenReporter("cloneRuleDistance", Scratch.translate("distance")),
+          genRegenReporter("cloneRuleXPosition", Scratch.translate("x position")),
+          genRegenReporter("cloneRuleYPosition", Scratch.translate("y position")),
+          ...genXML({
             opcode: "arrayCloneValuesWithRule",
             blockType: Scratch.BlockType.REPORTER,
             blockShape: Scratch.BlockShape.SQUARE,
             text: Scratch.translate(
-              "[INPUTA] from clones in [INPUTB] with rule[INPUTF][INPUTC][INPUTD][INPUTE]"
+              "[INPUTA] from clones in [INPUTB] with rule [DISTANCE] [XPOS] [YPOS] [IMG] [RULE]"
             ),
             filter: [Scratch.TargetType.SPRITE],
-            disableMonitor: true,
+            hideFromPalette: true,
             allowDropAnywhere: true,
+            disableMonitor: true,
             arguments: {
               INPUTA: {
                 type: Scratch.ArgumentType.STRING,
@@ -988,27 +1180,16 @@
                 type: Scratch.ArgumentType.STRING,
                 menu: "spriteMenu",
               },
-              INPUTC: {
-                type: Scratch.ArgumentType.STRING,
-                menu: "positionComparisonMenu",
-              },
-              INPUTD: {
-                type: Scratch.ArgumentType.STRING,
-                menu: "comparisonMenu",
-              },
-              INPUTE: {
-                type: Scratch.ArgumentType.NUMBER,
-                defaultValue: 50,
-              },
-              INPUTF: {
-                type: Scratch.ArgumentType.IMAGE,
-                dataURI: arrowURI,
-              },
+              DISTANCE: { fillIn: "cloneRuleDistance" },
+              XPOS: { fillIn: "cloneRuleXPosition" },
+              YPOS: { fillIn: "cloneRuleYPosition" },
+              IMG: { type: Scratch.ArgumentType.IMAGE, dataURI: arrowURI },
+              RULE: { type: Scratch.ArgumentType.BOOLEAN, defaultValue: false },
             },
             color1: "#748bee",
             color2: "#6178d1",
             color3: "#4d63b4",
-          },
+          }),
           {
             opcode: "cloneListAsArray",
             blockType: Scratch.BlockType.REPORTER,
@@ -1982,7 +2163,22 @@
       return JSON.stringify(values);
     }
 
+    cloneRuleDistance(args, util) {
+      return this._cloneRuleContext ? this._cloneRuleContext.distance : 0;
+    }
+
+    cloneRuleXPosition(args, util) {
+      return this._cloneRuleContext ? this._cloneRuleContext.x : 0;
+    }
+
+    cloneRuleYPosition(args, util) {
+      return this._cloneRuleContext ? this._cloneRuleContext.y : 0;
+    }
+
     arrayCloneValuesWithRule(args, util) {
+      if (!Cast.toBoolean(args.RULE)) {
+        return "[]";
+      }
       const spriteTarget = runtime.getSpriteTargetByName(
         Cast.toString(args.INPUTB)
       );
@@ -1990,53 +2186,26 @@
         return "[]";
       }
       const variableName = Cast.toString(args.INPUTA);
-      const property = Cast.toString(args.INPUTC);
-      const comparison = Cast.toString(args.INPUTD);
-      const limit = Cast.toNumber(args.INPUTE);
+      const runner = util && util.target;
       const results = [];
-      for (const clone of spriteTarget.sprite.clones) {
+      const clones = spriteTarget.sprite.clones;
+      for (let i = 0; i < clones.length; i++) {
+        const clone = clones[i];
         if (clone.isOriginal) continue;
-        let value;
-        if (property === "x position") {
-          value = clone.x;
-        } else if (property === "y position") {
-          value = clone.y;
-        } else {
-          const dx = clone.x - util.target.x;
-          const dy = clone.y - util.target.y;
-          value = Math.hypot(dx, dy);
-        }
-        let matches = false;
-        switch (comparison) {
-          case "<":
-            matches = value < limit;
-            break;
-          case "≤":
-            matches = value <= limit;
-            break;
-          case "=":
-            matches = value === limit;
-            break;
-          case "≠":
-            matches = value !== limit;
-            break;
-          case "≥":
-            matches = value >= limit;
-            break;
-          case ">":
-            matches = value > limit;
-            break;
-          default:
-            matches = false;
-        }
-        if (!matches) {
-          continue;
-        }
+        const dx = runner ? clone.x - runner.x : 0;
+        const dy = runner ? clone.y - runner.y : 0;
+        this._cloneRuleContext = {
+          distance: Math.hypot(dx, dy),
+          x: clone.x,
+          y: clone.y,
+          clone: clone,
+        };
         const variable = this.lookupVariable(clone, variableName, "");
         if (variable) {
           results.push(variable.value);
         }
       }
+      this._cloneRuleContext = null;
       return JSON.stringify(results);
     }
 
@@ -2371,6 +2540,66 @@
         : [{ text: "", value: 0 }];
     }
   }
+  
+  const clonesExtension = new clonesPlusPlusPlus();
+  clonesExtension._cloneRuleContext = null;
+  runtime.cloneRuleCompilerHelpers = {
+    getRunner: function () {
+      const threads = runtime.threads;
+      if (threads && threads.length) {
+        for (let i = threads.length - 1; i >= 0; i--) {
+          if (threads[i] && threads[i].target) return threads[i].target;
+        }
+      }
+      const seq = runtime.sequencer;
+      if (seq && seq.activeThread && seq.activeThread.target) {
+        return seq.activeThread.target;
+      }
+      return runtime.getEditingTarget() || runtime.getTargetForStage();
+    },
+    getClones: function (spriteName) {
+      const name = Cast.toString(spriteName);
+      const sprite = runtime.getSpriteTargetByName(name);
+      if (!sprite || !sprite.sprite) return [];
+      const out = [];
+      const clones = sprite.sprite.clones;
+      for (let i = 0; i < clones.length; i++) {
+        if (!clones[i].isOriginal) out.push(clones[i]);
+      }
+      return out;
+    },
+    setContext: function (distance, x, y, clone) {
+      clonesExtension._cloneRuleContext = {
+        distance: distance,
+        x: x,
+        y: y,
+        clone: clone,
+      };
+    },
+    clearContext: function () {
+      clonesExtension._cloneRuleContext = null;
+    },
+    getDistance: function () {
+      const ctx = clonesExtension._cloneRuleContext;
+      return ctx ? ctx.distance : 0;
+    },
+    getX: function () {
+      const ctx = clonesExtension._cloneRuleContext;
+      return ctx ? ctx.x : 0;
+    },
+    getY: function () {
+      const ctx = clonesExtension._cloneRuleContext;
+      return ctx ? ctx.y : 0;
+    },
+    getVarValue: function (clone, varName) {
+      const variable = clonesExtension.lookupVariable(
+        clone,
+        Cast.toString(varName),
+        ""
+      );
+      return variable ? variable.value : undefined;
+    },
+  };
 
   Scratch.extensions.register(new clonesPlusPlusPlus());
 })(Scratch);
