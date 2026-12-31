@@ -3373,15 +3373,6 @@ self.onmessage = ({ data: msg }) => {
                     '---',
                     {blockType: Scratch.BlockType.LABEL, text: 'Read Lights'},
                     {
-                        opcode: 'getLightProp',
-                        blockType: Scratch.BlockType.REPORTER,
-                        text: '[PROP] of [ID]',
-                        arguments: {
-                            ID: {type: Scratch.ArgumentType.STRING, defaultValue: 'light1'},
-                            PROP: {type: Scratch.ArgumentType.STRING, menu: 'propMenuFull'}
-                        }
-                    },
-                    {
                         opcode: 'getLightPoints',
                         blockType: Scratch.BlockType.REPORTER,
                         blockShape: Scratch.BlockShape.SQUARE,
@@ -3389,6 +3380,15 @@ self.onmessage = ({ data: msg }) => {
                         arguments: {
                             WHICH: {type: Scratch.ArgumentType.STRING, menu: 'pointsWhichMenu'},
                             ID: {type: Scratch.ArgumentType.STRING, defaultValue: 'graph1'}
+                        }
+                    },
+                    {
+                        opcode: 'getLightProp',
+                        blockType: Scratch.BlockType.REPORTER,
+                        text: '[PROP] of [ID]',
+                        arguments: {
+                            ID: {type: Scratch.ArgumentType.STRING, defaultValue: 'light1'},
+                            PROP: {type: Scratch.ArgumentType.STRING, menu: 'propMenuFull'}
                         }
                     },
                     {
@@ -4262,6 +4262,7 @@ self.onmessage = ({ data: msg }) => {
             }
             return '[]';
         }
+        
         setLightColor(args) {
             const id = Scratch.Cast.toString(args.ID);
             const ids = id === 'ALL' ? Object.keys(this.lights) : [id];
