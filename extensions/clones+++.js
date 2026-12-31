@@ -2,7 +2,7 @@
 // ID: clonesPlusPlusPlus
 // Description: An even BIGGER expansion of Scratch's clone features.
 // Originaly by: LilyMakesThings <https://scratch.mit.edu/users/LilyMakesThings/>
-// Modified by this guy: <https://scratch.mit.edu/users/The_Survivalist_/>
+// Modified by: <https://scratch.mit.edu/users/The_Survivalist_/>
 // License: MIT AND LGPL-3.0
 
 (function (Scratch) {
