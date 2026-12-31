@@ -3385,7 +3385,7 @@ self.onmessage = ({ data: msg }) => {
                         opcode: 'getLightPoints',
                         blockType: Scratch.BlockType.REPORTER,
                         blockShape: Scratch.BlockShape.SQUARE,
-                        text: '[WHICH] points of light [ID]',
+                        text: '[WHICH] points of [ID]',
                         arguments: {
                             WHICH: {type: Scratch.ArgumentType.STRING, menu: 'pointsWhichMenu'},
                             ID: {type: Scratch.ArgumentType.STRING, defaultValue: 'graph1'}
