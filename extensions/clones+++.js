@@ -826,7 +826,6 @@
             blockShape: Scratch.BlockShape.SQUARE,
             text: Scratch.translate("[INPUTA] as an array"),
             disableMonitor: true,
-            allowDropAnywhere: true,
             arguments: {
               INPUTA: {
                 type: Scratch.ArgumentType.STRING,
@@ -842,7 +841,6 @@
             blockType: Scratch.BlockType.REPORTER,
             blockShape: Scratch.BlockShape.SQUARE,
             text: Scratch.translate("add [INPUTB] to [INPUTA]"),
-            allowDropAnywhere: true,
             arguments: {
               INPUTA: {
                 type: Scratch.ArgumentType.STRING,
@@ -863,7 +861,6 @@
             blockType: Scratch.BlockType.REPORTER,
             blockShape: Scratch.BlockShape.SQUARE,
             text: Scratch.translate("delete item [INPUTA] of [INPUTB]"),
-            allowDropAnywhere: true,
             arguments: {
               INPUTA: {
                 type: Scratch.ArgumentType.NUMBER,
@@ -884,7 +881,6 @@
             blockType: Scratch.BlockType.REPORTER,
             blockShape: Scratch.BlockShape.SQUARE,
             text: Scratch.translate("insert [INPUTA] at [INPUTB] in [INPUTC]"),
-            allowDropAnywhere: true,
             arguments: {
               INPUTA: {
                 type: Scratch.ArgumentType.STRING,
@@ -911,7 +907,6 @@
             text: Scratch.translate(
               "replace item [INPUTA] of [INPUTB] with [INPUTC]"
             ),
-            allowDropAnywhere: true,
             arguments: {
               INPUTA: {
                 type: Scratch.ArgumentType.NUMBER,
@@ -1033,7 +1028,6 @@
             blockType: Scratch.BlockType.REPORTER,
             blockShape: Scratch.BlockShape.SQUARE,
             text: Scratch.translate("[INPUTA] clamped from [INPUTB] to [INPUTC]"),
-            allowDropAnywhere: true,
             arguments: {
               INPUTA: {
                 type: Scratch.ArgumentType.STRING,
@@ -1058,7 +1052,6 @@
             blockType: Scratch.BlockType.REPORTER,
             blockShape: Scratch.BlockShape.SQUARE,
             text: Scratch.translate("[INPUTA] with every value [INPUTB][INPUTC]"),
-            allowDropAnywhere: true,
             arguments: {
               INPUTA: {
                 type: Scratch.ArgumentType.STRING,
@@ -1083,7 +1076,6 @@
             blockType: Scratch.BlockType.REPORTER,
             blockShape: Scratch.BlockShape.SQUARE,
             text: Scratch.translate("intersect [INPUTA] and [INPUTB]"),
-            allowDropAnywhere: true,
             arguments: {
               INPUTA: {
                 type: Scratch.ArgumentType.STRING,
@@ -1112,7 +1104,6 @@
             ),
             filter: [Scratch.TargetType.SPRITE],
             disableMonitor: true,
-            allowDropAnywhere: true,
             arguments: {
               INPUTA: {
                 type: Scratch.ArgumentType.STRING,
@@ -1169,7 +1160,6 @@
             ),
             filter: [Scratch.TargetType.SPRITE],
             hideFromPalette: true,
-            allowDropAnywhere: true,
             disableMonitor: true,
             arguments: {
               INPUTA: {
@@ -1197,7 +1187,6 @@
             text: Scratch.translate(
               "[INPUTA] from clone in [INPUTB] with [INPUTC] set to [INPUTD]"
             ),
-            allowDropAnywhere: true,
             arguments: {
               INPUTA: {
                 type: Scratch.ArgumentType.STRING,
